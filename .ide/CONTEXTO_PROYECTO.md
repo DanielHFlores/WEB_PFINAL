@@ -54,16 +54,18 @@
 
 ---
 
-## 3. Equipo y Distribución de Responsabilidades
+## 3. Equipo y Distribución de Responsabilidades (Nivelada — Módulos Verticales)
 
-La asignación acordada en `Requerimientos.pdf` divide el trabajo de forma vertical (Back-end + Front-end) entre los **4 integrantes**:
+> **Decisión de coordinación (2026-12-03):** Se niveló la distribución inicial de `Requerimientos.pdf` aplicando el esquema de **módulos verticales** (cada integrante es dueño de punta a punta de su entidad: Back-end + Front-end Estudiante + pestaña Admin correspondiente) para eliminar cuellos de botella, evitar conflictos en Git y facilitar que cada integrante explique su código completo ante el profesor.
 
-| Integrante | Responsabilidad en Back-end | Responsabilidad en Front-end |
-| :--- | :--- | :--- |
-| **Nathalie** | Registro, autenticación (JWT), control de roles (`administrador` / `estudiante`), manejo de sesiones, seguridad de contraseñas (`bcrypt`) y gestión/perfil de `Usuario`. | Ventana principal / navegación pública, modales/vistas de **Registro de usuario**, **Inicio de sesión** y **Perfil del estudiante**. |
-| **Daniel** | Catálogo académico de `Asignatura`, gestión de `Oferta de asignatura` por periodo y `Horario de oferta` por día/hora, búsquedas, filtros y paginación. | Interfaces de **Consulta de asignaturas**, **Detalle de asignatura/oferta** y **Consulta de ofertas disponibles** con filtros. |
-| **Josué** | Lógica y CRUD de `Prerrequisito` (seriación), gestión del `Historial académico` de materias aprobadas y servicio de validación de requisitos contra historial. | Interfaces de **Historial académico**, **Constructor de horario** (creación/modificación) y **Vista semanal del horario**. |
-| **Jesús** | Creación y gestión de `Horario` del estudiante (guardar, editar, clonar, eliminar), asociación de ofertas a horarios (`Materia dentro del horario`), **detección de cruces de horario** y métricas de comparación. | Interfaces de **Mis Horarios (horarios guardados)**, **Comparador de horarios** y todas las **interfaces del Administrador** (Oferta académica, Asignaturas, Prerrequisitos y Usuarios). |
+| Integrante | Rama Git | Módulo (Dueño completo) | Back-end asignado | Front-end asignado | Archivos exclusivos (cero conflictos) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Nathalie** | `feat/nathalie-usuarios` | **Usuarios, Seguridad (JWT) y Admin Usuarios** | Registro + `bcrypt`, Login/Logout + middleware `JWT` (`x-auth`), CRUD `Usuarios` y cambio de rol. | Ventana principal + modales **Login** y **Registro**, **Perfil del estudiante** (con avatar/imagen), **Admin → Usuarios** (paginado) y página **`404.html`**. | `routes/auth_users.js`, `controllers/users_controller.js`, `public/index.html`, `public/perfil.html`, `public/admin_usuarios.html`, `public/404.html`, `public/js/auth.js`, `public/js/admin_usuarios.js` |
+| **Daniel** | `feat/daniel-catalogo` | **Catálogo de Asignaturas y Oferta Académica** | CRUD `Asignaturas` y CRUD `Ofertas` (con bloques día/hora, filtros por periodo/depto/profesor y paginación). | **Admin → Oferta Académica** + Modal crear/editar oferta (paginado y filtros), **Admin → Asignaturas** y vista/modal **Explorar materias y Detalle**. | `routes/catalogo.js`, `controllers/catalogo_controller.js`, `public/explorar.html`, `public/admin_ofertas.html`, `public/admin_asignaturas.html`, `public/js/catalogo.js`, `public/js/admin_ofertas.js`, `public/js/admin_asignaturas.js` |
+| **Josué** | `feat/josue-constructor` | **Seriación, Historial y Constructor de Horario** | CRUD `Prerrequisitos` (validación anti auto-referencia), CRUD `Historial Académico` y validación de seriación vs historial. | **Historial Académico**, **Admin → Prerrequisitos** y **Constructor de Horario** (catálogo lateral, bloqueo por seriación y calendario semanal `07:00–21:00`). | `routes/seriacion.js`, `controllers/seriacion_controller.js`, `public/historial.html`, `public/constructor.html`, `public/admin_prerrequisitos.html`, `public/js/historial.js`, `public/js/constructor.js`, `public/js/admin_prerrequisitos.js` |
+| **Jesús** | `feat/jesus-horarios` | **Horarios, Cruces, Comparador y Base/Render** | Base común (`server.js`, modelos Mongoose, `seed.js`), CRUD `Horarios` (guardar, editar, clonar, borrar), **detección de cruces** y **métricas**. | **Mis Horarios** (horarios guardados), **Comparador de Horarios** (doble vista semanal + tabla comparativa + imprimir PDF), integración final y **Render**. | `routes/horarios.js`, `controllers/horarios_controller.js`, `public/mis_horarios.html`, `public/comparador.html`, `public/js/mis_horarios.js`, `public/js/comparador.js` |
+
+*(Ver también la guía resumida para el equipo en `.ide/REPARTO_EQUIPO.md`.)*
 
 ---
 
@@ -289,6 +291,7 @@ Basada en `Requerimientos.pdf` (págs. 11–12), enriquecida con parámetros de 
 > *Cada vez que el equipo o el profesor agregue un requerimiento, ajuste un endpoint o tome una decisión de arquitectura, regístralo aquí con fecha para mantener el contexto sincronizado.*
 
 - **[2026-12-03] Inicialización del contexto:** Se consolidaron `Requerimientos.pdf`, `Guia_Aprendizaje_DASW_O2026.pdf`, `Rubrica.txt` y las 7 pantallas de `VentanasVisuales`, verificando compatibilidad estricta con el stack de clase (`Node.js + Express + MongoDB/Mongoose + JWT + bcrypt + HTML/CSS/Bootstrap/Vanilla JS` desplegado en `Render`).
+- **[2026-12-03] Nivelación de carga de trabajo (4 módulos verticales):** Se redistribuyeron las vistas de Administrador para que cada integrante implemente Back + Front Estudiante + Front Admin de su propia entidad, trabajando en paralelo desde una Fase 0 común (`server.js` + modelos + `seed.js`). Se creó `.ide/REPARTO_EQUIPO.md` como guía rápida para el equipo.
 - **Pendientes por definir con el equipo antes de codificar:**
   - [ ] Confirmar estructura del repositorio Git para el proyecto final (ej. Express sirviendo carpeta `public/` integrada en un solo servicio de Render vs `backend/` y `frontend/` separados).
   - [ ] Confirmar política exacta de cruces al guardar: ¿`Guardar Borrador` permite guardar con cruces advirtiendo al usuario, mientras que marcar horario válido exige `0` cruces, o el backend bloquea siempre cualquier cruce al persistir?
