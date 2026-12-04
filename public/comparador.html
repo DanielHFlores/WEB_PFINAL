@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UniSchedule · Comparador de Horarios</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="/css/styles.css" rel="stylesheet" />
+    <link href="/css/horarios.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="navbar-container"></div>
+
+    <main class="container py-4">
+      <div id="alert-box" class="alert d-none us-no-print" role="alert"></div>
+
+      <!-- Login rápido si no hay sesión -->
+      <section id="login-required-section" class="us-card p-4 p-md-5 mx-auto d-none" style="max-width: 460px;">
+        <h1 class="h4 fw-bold mb-2">Inicia sesión para comparar horarios</h1>
+        <p class="text-secondary small mb-3">Usa tu cuenta institucional para comparar tus versiones guardadas.</p>
+        <form id="quick-login-form">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Correo institucional</label>
+            <input type="email" id="quick-correo" class="form-control" value="josue@iteso.mx" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Contraseña</label>
+            <input type="password" id="quick-password" class="form-control" value="Password123" required />
+          </div>
+          <button type="submit" class="btn btn-us-primary w-100">Entrar</button>
+        </form>
+      </section>
+
+      <!-- Contenido del Comparador -->
+      <section id="comparador-content" class="d-none">
+        <!-- Breadcrumb y Encabezado -->
+        <nav aria-label="breadcrumb" class="mb-2 us-no-print">
+          <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="/mis_horarios.html" class="text-decoration-none">Mis Horarios</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Comparador</li>
+          </ol>
+        </nav>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h1 class="h3 fw-bold mb-1">Comparador de Horarios</h1>
+            <p class="text-secondary mb-0">Analiza y elige tu mejor opción para el periodo Otoño 2026</p>
+          </div>
+          <span class="us-badge-periodo">
+            <i class="bi bi-layout-split me-1"></i> 2 versiones en comparación
+          </span>
+        </div>
+
+        <!-- Barra selectora PRIMER HORARIO vs SEGUNDO HORARIO -->
+        <div class="us-card p-3 mb-4 us-no-print">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label for="select-horario-1" class="form-label small fw-semibold text-secondary text-uppercase mb-1">Primer Horario</label>
+              <select id="select-horario-1" class="form-select"></select>
+            </div>
+            <div class="col-md-1 text-center pb-2 fw-semibold text-secondary">vs</div>
+            <div class="col-md-4">
+              <label for="select-horario-2" class="form-label small fw-semibold text-secondary text-uppercase mb-1">Segundo Horario</label>
+              <select id="select-horario-2" class="form-select"></select>
+            </div>
+            <div class="col-md-3 d-flex flex-wrap gap-2 justify-content-md-end">
+              <a href="/mis_horarios.html?nuevo=1" class="btn btn-outline-primary btn-sm">Crear nuevo horario (+)</a>
+              <button id="btn-compartir" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-share me-1"></i> Compartir con compañeros
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estado si tiene menos de 1 horario -->
+        <div id="empty-compare" class="us-card p-5 text-center d-none">
+          <h2 class="h5 fw-bold mb-2">Necesitas al menos un horario guardado para comparar</h2>
+          <p class="text-secondary mb-3">Crea o duplica horarios desde Mis Horarios para analizarlos lado a lado.</p>
+          <a href="/mis_horarios.html?nuevo=1" class="btn btn-us-indigo">Ir a Mis Horarios</a>
+        </div>
+
+        <!-- Tarjetas lado a lado -->
+        <div id="compare-cards" class="row g-4 mb-4">
+          <div class="col-lg-6" id="col-horario-1"></div>
+          <div class="col-lg-6" id="col-horario-2"></div>
+        </div>
+
+        <!-- Tabla comparativa inferior: Tu decisión, con todos los datos -->
+        <section id="compare-table-section" class="us-card p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+            <div>
+              <h2 class="h5 fw-bold mb-1">Tu decisión, con todos los datos</h2>
+              <p class="text-secondary small mb-0" id="tabla-subtitulo">Compara tus dos opciones lado a lado.</p>
+            </div>
+            <span class="small text-secondary">Resumen semanal · Otoño 2026</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table align-middle us-compare-table mb-2">
+              <thead>
+                <tr>
+                  <th>Métrica</th>
+                  <th id="th-opcion-1">Opción 1</th>
+                  <th id="th-opcion-2">Opción 2</th>
+                  <th id="th-comparativa">Opción 2 vs. Opción 1</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-comparativa-body"></tbody>
+            </table>
+          </div>
+
+          <p class="text-secondary small mb-0 mt-2">
+            <i class="bi bi-info-circle me-1"></i>
+            Los huecos cuentan solo el tiempo entre la primera y la última clase de cada día. No se incluyen horas antes o después de clases.
+          </p>
+        </section>
+      </section>
+    </main>
+
+    <footer class="us-footer">
+      <div class="container d-flex justify-content-between flex-wrap gap-2">
+        <span>UniSchedule · Planeación académica</span>
+        <span>Otoño 2026 · ITESO</span>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/navbar.js"></script>
+    <script src="/js/comparador.js"></script>
+  </body>
+</html>
