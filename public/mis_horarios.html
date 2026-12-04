@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UniSchedule · Mis Horarios</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="/css/styles.css" rel="stylesheet" />
+    <link href="/css/horarios.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="navbar-container"></div>
+
+    <main class="container py-4">
+      <!-- Alerta global -->
+      <div id="alert-box" class="alert d-none" role="alert"></div>
+
+      <!-- Vista cuando no hay sesión iniciada (permite probar rápido con josue@iteso.mx) -->
+      <section id="login-required-section" class="us-card p-4 p-md-5 mx-auto d-none" style="max-width: 460px;">
+        <h1 class="h4 fw-bold mb-2">Inicia sesión para ver tus horarios</h1>
+        <p class="text-secondary small mb-3">
+          Accede con tu cuenta institucional para consultar, clonar y comparar tus versiones de horario.
+        </p>
+        <form id="quick-login-form">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Correo institucional</label>
+            <input type="email" id="quick-correo" class="form-control" value="josue@iteso.mx" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Contraseña</label>
+            <input type="password" id="quick-password" class="form-control" value="Password123" required />
+          </div>
+          <button type="submit" class="btn btn-us-primary w-100">Entrar</button>
+        </form>
+      </section>
+
+      <!-- Contenido principal autenticado -->
+      <section id="horarios-content" class="d-none">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+          <div>
+            <h1 class="h3 fw-bold mb-1">Mis Horarios</h1>
+            <p class="text-secondary mb-0">Administra, clona y compara tus versiones guardadas para Otoño 2026.</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="/comparador.html" class="btn btn-outline-primary">
+              <i class="bi bi-columns-gap me-1"></i> Comparar Horarios
+            </a>
+            <button class="btn btn-us-indigo" id="btn-abrir-nuevo">
+              <i class="bi bi-plus-lg me-1"></i> Crear nuevo horario
+            </button>
+          </div>
+        </div>
+
+        <!-- Buscador y filtro -->
+        <div class="us-card p-3 mb-4">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-7">
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search text-secondary"></i></span>
+                <input type="text" id="input-buscar" class="form-control border-start-0" placeholder="Buscar por nombre o etiqueta (ej. Matutino, Compacto)..." />
+              </div>
+            </div>
+            <div class="col-md-3">
+              <select id="select-estado" class="form-select">
+                <option value="todos">Todos los estados</option>
+                <option value="guardado">Guardados</option>
+                <option value="borrador">Borradores</option>
+              </select>
+            </div>
+            <div class="col-md-2 text-md-end">
+              <span class="badge bg-light text-secondary border px-3 py-2" id="contador-horarios">0 horarios</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjetas de horarios -->
+        <div id="horarios-grid" class="row g-4"></div>
+
+        <!-- Estado vacío -->
+        <div id="empty-state" class="us-card p-5 text-center d-none">
+          <i class="bi bi-calendar2-plus display-5 text-secondary mb-3 d-block"></i>
+          <h2 class="h5 fw-bold mb-2">Aún no tienes horarios guardados</h2>
+          <p class="text-secondary mb-3">Crea tu primera versión de horario para empezar a comparar opciones.</p>
+          <button class="btn btn-us-indigo" id="btn-empty-nuevo">Crear mi primer horario</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal Crear / Editar Horario -->
+    <div class="modal fade" id="modalHorario" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4">
+          <div class="modal-header border-0 pb-0">
+            <h5 class="modal-title fw-bold" id="modalHorarioTitle">Nuevo Horario</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form id="form-horario">
+            <div class="modal-body">
+              <input type="hidden" id="horario-id" />
+              <div id="modal-error" class="alert alert-danger d-none small"></div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">Nombre del horario *</label>
+                  <input type="text" id="horario-nombre" class="form-control" placeholder="Ej. Horario Opción 3" required />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label small fw-semibold">Etiqueta</label>
+                  <input type="text" id="horario-etiqueta" class="form-control" placeholder="Ej. Vespertino" />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label small fw-semibold">Estado</label>
+                  <select id="horario-estado" class="form-select">
+                    <option value="guardado">Guardado (sin cruces)</option>
+                    <option value="borrador">Borrador</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="form-label small fw-semibold">Selecciona las ofertas de materias (Otoño 2026)</label>
+              <div id="lista-ofertas-check" class="border rounded-3 p-2" style="max-height: 260px; overflow-y: auto;">
+                <p class="text-secondary small m-2">Cargando oferta académica...</p>
+              </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-us-indigo">Guardar horario</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <footer class="us-footer">
+      <div class="container d-flex justify-content-between flex-wrap gap-2">
+        <span>UniSchedule · Planeación académica</span>
+        <span>Otoño 2026 · ITESO</span>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/navbar.js"></script>
+    <script src="/js/mis_horarios.js"></script>
+  </body>
+</html>
