@@ -237,7 +237,9 @@ function construirTarjetaHorario(h) {
       <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
         <div>
           <h2 class="h5 fw-bold mb-1">${h.nombre}</h2>
-          <span class="us-tag-pill">${h.etiqueta || "Personalizado"}</span>
+          <button type="button" class="btn btn-link p-0 text-decoration-none us-no-print" onclick="editarEtiqueta('${h._id}', '${(h.etiqueta || "Personalizado").replace(/'/g, "")}')" title="Cambiar etiqueta">
+            <span class="us-tag-pill">${h.etiqueta || "Personalizado"} <i class="bi bi-pencil-fill" style="font-size: 0.65rem;"></i></span>
+          </button>
         </div>
         <span class="${sinCruces ? "us-badge-ok" : "us-badge-error"}">
           <i class="bi ${sinCruces ? "bi-check-circle" : "bi-exclamation-triangle"} me-1"></i>
@@ -266,8 +268,8 @@ function construirTarjetaHorario(h) {
       <div class="row g-1 mb-3 flex-grow-1">${listaMaterias}</div>
 
       <div class="d-flex flex-wrap gap-2 pt-2 border-top us-no-print">
-        <a href="/mis_horarios.html" class="btn btn-us-indigo btn-sm">
-          <i class="bi bi-pencil me-1"></i> Editar
+        <a href="/constructor.html?id=${h._id}" class="btn btn-us-indigo btn-sm">
+          <i class="bi bi-pencil me-1"></i> Editar en constructor
         </a>
         <button class="btn btn-outline-secondary btn-sm" onclick="duplicarHorario('${h._id}')">
           <i class="bi bi-files me-1"></i> Duplicar / Clonar
@@ -370,6 +372,21 @@ function renderizarComparacion() {
   document.getElementById("col-horario-1").innerHTML = construirTarjetaHorario(h1);
   document.getElementById("col-horario-2").innerHTML = construirTarjetaHorario(h2);
   renderizarTablaComparativa(h1, h2);
+}
+
+async function editarEtiqueta(id, etiquetaActual) {
+  const nueva = prompt("Nueva etiqueta para este horario (ej. Matutino, Compacto):", etiquetaActual);
+  if (nueva === null || !nueva.trim() || nueva.trim() === etiquetaActual) return;
+  try {
+    await apiFetch(`/horarios/${id}`, {
+      method: "PUT",
+      body: JSON.stringify({ etiqueta: nueva.trim() })
+    });
+    mostrarAlerta("Etiqueta actualizada correctamente.", "success");
+    await cargarHorarios();
+  } catch (err) {
+    mostrarAlerta(`No se pudo actualizar la etiqueta: ${err.message}`, "danger");
+  }
 }
 
 async function duplicarHorario(id) {

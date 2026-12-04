@@ -184,7 +184,10 @@ function renderizarHorarios() {
             <p class="small text-secondary mb-3">${m.resumen}</p>
 
             <div class="d-flex flex-wrap gap-2 pt-2 border-top">
-              <button class="btn btn-us-indigo btn-sm" onclick="abrirModalEditar('${h._id}')">
+              <a href="/constructor.html?id=${h._id}" class="btn btn-us-indigo btn-sm">
+                <i class="bi bi-calendar2-week me-1"></i> Constructor
+              </a>
+              <button class="btn btn-outline-secondary btn-sm" onclick="abrirModalEditar('${h._id}')">
                 <i class="bi bi-pencil me-1"></i> Editar
               </button>
               <a href="/comparador.html?h1=${h._id}" class="btn btn-outline-primary btn-sm">
